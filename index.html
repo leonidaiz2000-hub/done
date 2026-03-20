@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Лесная Кофейня ☕🍃</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #1a2a1e 0%, #2d3b2f 50%, #0f171a 100%);
+      color: #f0e6d2;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .background {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url("./images/forest-cafe-bg.jpg");
+      background-size: cover;
+      background-position: center;
+      opacity: 0.3;
+      z-index: 1;
+    }
+
+    .app {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      padding-bottom: 120px;
+    }
+
+    .header {
+      text-align: center;
+      padding: 25px 20px;
+      background: rgba(26, 42, 30, 0.95);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(212, 183, 140, 0.4);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .header h1 {
+      font-size: clamp(2rem, 7vw, 3.5rem);
+      background: linear-gradient(45deg, #d4b78c, #f0e6d2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 3px 20px rgba(0,0,0,0.6);
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      font-size: 1.1rem;
+      color: #d4b78c;
+    }
+
+    /* КВИЗ */
+
+    .quiz {
+      padding: 30px 25px 10px;
+      max-width: 700px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .quiz-question {
+      background: rgba(45, 59, 47, 0.95);
+      padding: 24px 20px;
+      border-radius: 20px;
+      border: 2px solid rgba(212, 183, 140, 0.4);
+      backdrop-filter: blur(15px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    }
+
+    .quiz-question p {
+      font-size: 1.15rem;
+      margin-bottom: 16px;
+      color: #f0e6d2;
+      font-weight: 500;
+    }
+
+    .quiz-buttons {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+    }
+
+    .quiz-button {
+      padding: 14px 16px;
+      background: linear-gradient(135deg, rgba(139, 92, 47, 0.95), rgba(139, 92, 47, 0.8));
+      border: 2px solid rgba(212, 183, 140, 0.6);
+      color: #f0e6d2;
+      border-radius: 18px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: all 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .quiz-button:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 14px 40px rgba(139, 92, 47, 0.5);
+    }
+
+    .quiz-button.selected {
+      background: linear-gradient(135deg, #d4b78c, #f0e6d2);
+      color: #1a2a1e;
+      border-color: rgba(240, 230, 210, 0.9);
+    }
+
+    .quiz-result {
+      padding: 20px;
+      background: rgba(26, 42, 30, 0.98);
+      border-radius: 20px;
+      border: 2px solid rgba(212, 183, 140, 0.5);
+      display: none;
+      text-align: left;
+      backdrop-filter: blur(20px);
+      animation: slideUp 0.5s ease;
+      font-size: 1rem;
+    }
+
+    .menu-section {
+      padding: 10px 0 40px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* Главное: одна карточка = почти весь экран */
+
+    .menu-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding: 0 25px 100px;
+    }
+
+    .menu-item {
+  position: relative;
+  cursor: pointer;
+  border-radius: 30px;
+  overflow: hidden;
+  border: 2px solid rgba(212, 183, 140, 0.3);
+  transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  background: #111a14;    /* чуть зелёный тёмный фон вместо чистого чёрного */
+  min-height: 60vh;       /* меньше на мобильных экранах */
+  max-height: 100vh;      /* ограничить по высоте */
+}
+
+    .menu-item::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #d4b78c, #f0e6d2);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s ease;
+      z-index: 3;
+    }
+
+    .menu-item:hover::before {
+      transform: scaleX(1);
+    }
+
+    .menu-item:hover {
+      transform: translateY(-10px) scale(1.02);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+      border-color: rgba(212, 183, 140, 0.8);
+    }
+
+    .menu-item img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+
+    .menu-item:hover img {
+      transform: scale(1.05);
+    }
+
+    .menu-content {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 16px 18px 18px;
+      background: linear-gradient(
+        to top,
+        rgba(0, 0, 0, 0.85) 0%,
+        rgba(0, 0, 0, 0.5) 50%,
+        transparent 100%
+      );
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .menu-item h3 {
+      font-size: 1.4rem;
+      margin: 0 0 2px 0;
+      color: #f0e6d2;
+      font-weight: 700;
+    }
+
+    .menu-item .description {
+      color: #d4b78c;
+      font-size: 1rem;
+      margin: 0 0 4px 0;
+      line-height: 1.3;
+    }
+
+    .nutrition {
+      font-size: 0.85rem;
+      color: #a89c7e;
+      background: transparent;
+      padding: 0;
+      border-radius: 0;
+      margin: 0;
+    }
+
+    .menu-bottom-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .price {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #d4b78c;
+      background: rgba(212, 183, 140, 0.15);
+      padding: 8px 14px;
+      border-radius: 20px;
+      border: 1px solid rgba(212, 183, 140, 0.3);
+      margin: 0;
+      position: static;
+      z-index: auto;
+      flex: 0 0 auto;
+    }
+
+    .syrups {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 6px;
+      flex: 1 1 auto;
+      padding-top: 0;
+      border-top: none;
+    }
+
+    .syrup-btn {
+      padding: 8px 12px;
+      background: rgba(139, 92, 47, 0.8);
+      border: 1px solid rgba(212, 183, 140, 0.6);
+      color: #f0e6d2;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .syrup-btn:hover,
+    .syrup-btn.selected {
+      background: rgba(212, 183, 140, 0.95);
+      color: #1a2a1e;
+      transform: scale(1.08);
+      box-shadow: 0 5px 20px rgba(212, 183, 140, 0.3);
+    }
+
+    .cart {
+      position: fixed;
+      right: -420px;
+      top: 0;
+      width: 420px;
+      height: 100%;
+      background: rgba(26, 42, 30, 0.98);
+      backdrop-filter: blur(25px);
+      transition: right 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      z-index: 300;
+      padding: 25px;
+      overflow-y: auto;
+    }
+
+    .cart.open {
+      right: 0;
+    }
+
+    .cart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid rgba(212, 183, 140, 0.4);
+    }
+
+    .cart-close {
+      background: none;
+      border: none;
+      font-size: 2rem;
+      color: #d4b78c;
+      cursor: pointer;
+      padding: 10px;
+    }
+
+    .cart-item {
+      display: flex;
+      gap: 20px;
+      padding: 20px;
+      background: rgba(45, 59, 47, 0.6);
+      border-radius: 20px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(212, 183, 140, 0.3);
+      position: relative;
+    }
+
+    .cart-item-remove {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(220, 53, 69, 0.9);
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      color: white;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s;
+    }
+
+    .cart-item-remove:hover {
+      background: rgba(220, 53, 69, 1);
+      transform: scale(1.1);
+    }
+
+    .cart-item img {
+      width: 70px;
+      height: 70px;
+      object-fit: cover;
+      border-radius: 15px;
+    }
+
+    .cart-total {
+      text-align: center;
+      padding: 25px;
+      background: linear-gradient(135deg, rgba(139, 92, 47, 0.3), rgba(212, 183, 140, 0.2));
+      border-radius: 20px;
+      margin: 25px 0;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #d4b78c;
+    }
+
+    .order-form input {
+      width: 100%;
+      padding: 18px;
+      background: rgba(45, 59, 47, 0.9);
+      border: 2px solid rgba(212, 183, 140, 0.5);
+      color: #f0e6d2;
+      border-radius: 20px;
+      font-size: 1.1rem;
+      margin-bottom: 15px;
+    }
+
+    .order-btn {
+      width: 100%;
+      padding: 20px;
+      background: linear-gradient(135deg, #d4b78c, #f0e6d2);
+      color: #1a2a1e;
+      border: none;
+      border-radius: 20px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.4s;
+    }
+
+    .cart-toggle {
+      position: fixed;
+      right: 25px;
+      top: 25px;
+      width: 70px;
+      height: 70px;
+      background: linear-gradient(135deg, rgba(139, 92, 47, 0.95), rgba(139, 92, 47, 0.8));
+      border: 3px solid rgba(212, 183, 140, 0.6);
+      border-radius: 50%;
+      color: #f0e6d2;
+      font-size: 1.5rem;
+      cursor: pointer;
+      z-index: 250;
+      box-shadow: 0 15px 50px rgba(0,0,0,0.5);
+      transition: all 0.4s;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(26, 42, 30, 0.98);
+      display: flex;
+      padding: 18px 0;
+      border-top: 2px солид rgba(212, 183, 140, 0.5);
+      backdrop-filter: blur(30px);
+      z-index: 100;
+    }
+
+    .nav-item {
+      flex: 1;
+      text-align: center;
+      color: #d4b78c;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 12px;
+      cursor: pointer;
+      transition: all 0.4s;
+      border-radius: 20px;
+    }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, rgba(139, 92, 47, 0.9), rgba(139, 92, 47, 0.7));
+      color: #f0e6d2;
+      transform: translateY(-3px);
+    }
+
+    @media (max-width: 992px) {
+      .menu-item {
+        min-height: 70vh;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .menu-grid {
+        padding: 0 15px 100px;
+      }
+      .menu-item {
+        min-height: 65vh;
+      }
+      .menu-content {
+        padding: 12px 14px 14px;
+      }
+      .menu-item h3 {
+        font-size: 1.2rem;
+      }
+      .price {
+        font-size: 1.2rem;
+        padding: 6px 10px;
+      }
+      .syrup-btn {
+        font-size: 0.75rem;
+        padding: 6px 10px;
+      }
+      .cart {
+        width: 100%;
+        right: -100%;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .menu-item {
+        min-height: 60vh;
+      }
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0); opacity: 0; }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="background"></div>
+  
+  <div class="app">
+    <header class="header">
+      <h1>Лесная Кофейня ☕🍃</h1>
+      <p>Свежая выпечка и ароматный кофе в сердце леса</p>
+    </header>
+
+    <button class="cart-toggle" id="cartToggle" type="button">
+      🛒<span id="cartCount">0</span>
+    </button>
+
+    <!-- Двухшаговый квиз -->
+    <section class="quiz">
+      <div class="quiz-question" id="quizStep1">
+        <p>Какое у тебя сейчас настроение?</p>
+        <div class="quiz-buttons">
+          <button class="quiz-button" type="button" data-mood="energize">Хочу взбодриться</button>
+          <button class="quiz-button" type="button" data-mood="chill">Хочу расслабиться</button>
+          <button class="quiz-button" type="button" data-mood="sweet">Хочу что-то сладкое</button>
+          <button class="quiz-button" type="button" data-mood="light">Что-то лёгкое</button>
+        </div>
+      </div>
+
+      <div class="quiz-question" id="quizStep2" style="display:none;">
+        <p id="quizStep2Text">Уточни, пожалуйста:</p>
+        <div class="quiz-buttons" id="quizStep2Buttons"></div>
+      </div>
+
+      <div id="quizResult" class="quiz-result">
+        <div id="quizResultText"></div>
+      </div>
+    </section>
+
+    <div class="menu-section">
+      <div class="menu-grid" id="menu">
+        <!-- КОФЕ -->
+        <div class="menu-item sweet-coffee" data-type="coffee" data-name="Эспрессо">
+          <img src="./images/Эспрессо.jpg" alt="Эспрессо">
+          <div class="menu-content">
+            <h3>Эспрессо</h3>
+            <p class="description">Классический итальянский эспрессо</p>
+            <div class="nutrition">К: 30мл Б: 0г Ж: 0г У: 0г</div>
+            <div class="menu-bottom-row">
+              <div class="price" data-base-price="180">180₽</div>
+              <div class="syrups"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-item" data-type="coffee" data-name="Американо">
+          <img src="./images/Американо.jpg" alt="Американо">
+          <div class="menu-content">
+            <h3>Американо</h3>
+            <p class="description">Эспрессо с горячей водой</p>
+            <div class="nutrition">К: 150мл Б: 0г Ж: 0г У: 0г</div>
+            <div class="menu-bottom-row">
+              <div class="price" data-base-price="160">160₽</div>
+              <div class="syrups"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-item sweet-coffee" data-type="coffee" data-name="Капучино">
+          <img src="./images/Капучино.jpg" alt="Капучино">
+          <div class="menu-content">
+            <h3>Капучино</h3>
+            <p class="description">Эспрессо с молочной пеной</p>
+            <div class="nutrition">К: 250мл Б: 8г Ж: 10г У: 12г</div>
+            <div class="menu-bottom-row">
+              <div class="price" data-base-price="260">260₽</div>
+              <div class="syrups">
+                <span class="syrup-btn" data-syrup="vanilla" data-price="35">Ваниль +35₽</span>
+                <span class="syrup-btn" data-syrup="caramel" data-price="40">Карамель +40₽</span>
+                <span class="syrup-btn" data-syrup="chocolate" data-price="45">Шоколад +45₽</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-item sweet-coffee" data-type="coffee" data-name="Латте">
+          <img src="./images/Латте.jpg" alt="Латте">
+          <div class="menu-content">
+            <h3>Латте</h3>
+            <p class="description">Эспрессо с тёплым молоком</p>
+            <div class="nutrition">К: 300мл Б: 10г Ж: 12г У: 15г</div>
+            <div class="menu-bottom-row">
+              <div class="price" data-base-price="290">290₽</div>
+              <div class="syrups">
+                <span class="syrup-btn" data-syrup="vanilla" data-price="35">Ваниль +35₽</span>
+                <span class="syrup-btn" data-syrup="caramel" data-price="40">Карамель +40₽</span>
+                <span class="syrup-btn" data-syrup="hazelnut" data-price="45">Фундук +45₽</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-item sweet-coffee" data-type="coffee" data-name="Флэт Уайт">
+          <img src="./images/Флэт Уайт.jpg" alt="Флэт Уайт">
+          <div class="menu-content">
+            <h3>Флэт Уайт</h3>
+            <p class="description">Двойной эспрессо с бархатным молоком</p>
+            <div class="nutrition">К: 200мл Б: 9г Ж: 11г У: 13г</div>
+            <div class="menu-bottom-row">
+              <div class="price" data-base-price="280">280₽</div>
+              <div class="syrups">
+                <span class="syrup-btn" data-syrup="vanilla" data-price="35">Ваниль +35₽</span>
+                <span class="syrup-btn" data-syrup="caramel" data-price="40">Карамель +40₽</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- ДЕСЕРТЫ -->
+        <div class="menu-item" data-type="dessert" data-name="Брауни">
+          <img src="./images/Брауни.jpg" alt="Брауни">
+          <div class="menu-content">
+            <h3>Брауни</h3>
+            <p class="description">Шоколадный брауни с орехами</p>
+            <div class="nutrition">К: 80г Б: 4г Ж: 25г У: 35г</div>
+            <div class="menu-bottom-row">
+              <div class="price" data-base-price="320">320₽</div>
+              <div class="syrups"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-item" data-type="dessert" data-name="Донат">
+          <img src="./images/Донат.jpg" alt="Донат">
+          <div class="menu-content">
+            <h3>Донат</h3>
+            <p class="description">Воздушный пончик с сахарной пудрой</p>
+            <div class="nutrition">К: 60г Б: 3г Ж: 18г У: 28г</div>
+            <div class="menu-bottom-row">
+              <div class="price" data-base-price="260">260₽</div>
+              <div class="syrups"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-item" data-type="dessert" data-name="Панна Котта">
+          <img src="./images/Панна Котта.jpg" alt="Панна Котта">
+          <div class="menu-content">
+            <h3>Панна Котта</h3>
+            <p class="description">Итальянский сливочный десерт</p>
+            <div class="nutrition">К: 120г Б: 5г Ж: 22г У: 25г</div>
+            <div class="menu-bottom-row">
+              <div class="price" data-base-price="360">360₽</div>
+              <div class="syrups"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-item" data-type="dessert" data-name="Тирамису">
+          <img src="./images/Тирамису.jpg" alt="Тирамису">
+          <div class="menu-content">
+            <h3>Тирамису</h3>
+            <p class="description">Классический кофейный десерт Италии</p>
+            <div class="nutrition">К: 100г Б: 6г Ж: 20г У: 30г</div>
+            <div class="menu-bottom-row">
+              <div class="price" data-base-price="390">390₽</div>
+              <div class="syrups"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-item" data-type="dessert" data-name="Чизкейк">
+          <img src="./images/Чизкейк.jpg" alt="Чизкейк">
+          <div class="menu-content">
+            <h3>Чизкейк</h3>
+            <p class="description">Нежный сырный чизкейк</p>
+            <div class="nutrition">К: 120г Б: 12г Ж: 25г У: 28г</div>
+            <div class="menu-bottom-row">
+              <div class="price" data-base-price="420">420₽</div>
+              <div class="syrups"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ВЫПЕЧКА -->
+        <div class="menu-item" data-type="pastries" data-name="Круассан">
+          <img src="./images/Круассан.jpg" alt="Круассан">
+          <div class="menu-content">
+            <h3>Круассан</h3>
+            <p class="description">Слоёный французский круассан</p>
+            <div class="nutrition">К: 50г Б: 6г Ж: 22г У: 35г</div>
+            <div class="menu-bottom-row">
+              <div class="price" data-base-price="240">240₽</div>
+              <div class="syrups"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-item" data-type="pastries" data-name="Круассан шоколад">
+          <img src="./images/Круассан шоколад.jpg" alt="Круассан шоколад">
+          <div class="menu-content">
+            <h3>Круассан шоколад</h3>
+            <p class="description">Слоёный с шоколадной начинкой</p>
+            <div class="nutrition">К: 60г Б: 7г Ж: 25г У: 38г</div>
+            <div class="menu-bottom-row">
+              <div class="price" data-base-price="290">290₽</div>
+              <div class="syrups"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-item" data-type="pastries" data-name="Маффин">
+          <img src="./images/Маффин.jpg" alt="Маффин">
+          <div class="menu-content">
+            <h3>Маффин</h3>
+            <p class="description">Шоколадный маффин с кусочками</p>
+            <div class="nutrition">К: 70г Б: 5г Ж: 18г У: 32г</div>
+            <div class="menu-bottom-row">
+              <div class="price" data-base-price="270">270₽</div>
+              <div class="syrups"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-item" data-type="pastries" data-name="Чекер">
+          <img src="./images/Чекер.jpg" alt="Чекер">
+          <div class="menu-content">
+            <h3>Чекер</h3>
+            <p class="description">Хрустящий вафельный рожок</p>
+            <div class="nutrition">К: 50г Б: 4г Ж: 15г У: 28г</div>
+            <div class="menu-bottom-row">
+              <div class="price" data-base-price="220">220₽</div>
+              <div class="syrups"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-item" data-type="pastries" data-name="Эклеры">
+          <img src="./images/Эклеры.jpg" alt="Эклеры">
+          <div class="menu-content">
+            <h3>Эклеры</h3>
+            <p class="description">Заварные трубочки с кремом</p>
+            <div class="nutrition">К: 60г Б: 6г Ж: 20г У: 25г</div>
+            <div class="menu-bottom-row">
+              <div class="price" data-base-price="300">300₽</div>
+              <div class="syrups"></div>
+            </div>
+          </div>
+        </div>
+
+      </div> <!-- .menu-grid -->
+    </div>   <!-- .menu-section -->
+  </div>     <!-- .app -->
+
+  <div class="cart" id="cart">
+    <div class="cart-header">
+      <h2>🛒 Корзина (<span id="cartTotalItems">0</span>)</h2>
+      <button class="cart-close" id="cartClose" type="button">×</button>
+    </div>
+    
+    <div id="cartItems"></div>
+    
+    <div class="cart-total">
+      Итого: <span id="cartTotalPrice">0</span> ₽
+    </div>
+    
+    <form class="order-form" id="orderForm">
+      <input type="text" id="customerName" placeholder="Ваше имя" required>
+      <input type="tel" id="customerPhone" placeholder="+7 (___) ___-__-__" required>
+      <button type="submit" class="order-btn">Оформить заказ на самовывоз</button>
+    </form>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="nav-item active" data-section="all">🍽️ Всё меню</div>
+    <div class="nav-item" data-section="coffee">☕ Кофе</div>
+    <div class="nav-item" data-section="dessert">🍰 Десерты</div>
+    <div class="nav-item" data-section="pastries">🥐 Выпечка</div>
+  </nav>
+
+  <script>
+    let cart = [];
+    let syrupChoices = {};
+    let selectedMood = null;
+
+    const recommendationMap = {
+      energize: {
+        strong: 'Эспрессо',
+        medium: 'Американо',
+        milk: 'Флэт Уайт'
+      },
+      chill: {
+        warm: 'Латте',
+        creamy: 'Капучино'
+      },
+      sweet: {
+        cake: 'Чизкейк',
+        tiramisu: 'Тирамису',
+        brownie: 'Брауни'
+      },
+      light: {
+        pastry: 'Круассан',
+        donut: 'Донат',
+        panna: 'Панна Котта'
+      }
+    };
+
+    const quizStep1 = document.getElementById('quizStep1');
+    const quizStep2 = document.getElementById('quizStep2');
+    const quizStep2Buttons = document.getElementById('quizStep2Buttons');
+    const quizResult = document.getElementById('quizResult');
+    const quizResultText = document.getElementById('quizResultText');
+
+    // шаг 1
+    quizStep1.querySelectorAll('.quiz-button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        quizStep1.querySelectorAll('.quiz-button').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedMood = btn.dataset.mood;
+        showStep2(selectedMood);
+      });
+    });
+
+    function showStep2(mood) {
+      quizStep2Buttons.innerHTML = '';
+      let options = [];
+
+      if (mood === 'energize') {
+        options = [
+          { key: 'strong', label: 'Крепкий, короткий' },
+          { key: 'medium', label: 'Мягкий, но бодрый' },
+          { key: 'milk', label: 'Кофе с молоком' }
+        ];
+      } else if (mood === 'chill') {
+        options = [
+          { key: 'warm', label: 'Тёплый и мягкий' },
+          { key: 'creamy', label: 'Более насыщенный' }
+        ];
+      } else if (mood === 'sweet') {
+        options = [
+          { key: 'cake', label: 'Нежный чизкейк' },
+          { key: 'tiramisu', label: 'Кофейный десерт' },
+          { key: 'brownie', label: 'Шоколадный плотный' }
+        ];
+      } else if (mood === 'light') {
+        options = [
+          { key: 'pastry', label: 'Слоёная выпечка' },
+          { key: 'donut', label: 'Пончик' },
+          { key: 'panna', label: 'Лёгкий десерт' }
+        ];
+      }
+
+      options.forEach(opt => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'quiz-button';
+        b.textContent = opt.label;
+        b.dataset.option = opt.key;
+        b.addEventListener('click', () => {
+          quizStep2Buttons.querySelectorAll('.quiz-button').forEach(bb => bb.classList.remove('selected'));
+          b.classList.add('selected');
+          handleFinalRecommendation(mood, opt.key);
+        });
+        quizStep2Buttons.appendChild(b);
+      });
+
+      quizStep2.style.display = 'block';
+      quizResult.style.display = 'none';
+    }
+
+    function handleFinalRecommendation(mood, optionKey) {
+      const productName = recommendationMap[mood]?.[optionKey];
+      if (!productName) return;
+
+      const card = document.querySelector(`.menu-item[data-name="${productName}"]`);
+      if (card) {
+        quizResultText.innerHTML = `Мы подобрали для тебя: <strong>${productName}</strong>. Пролистываю к этой позиции 👇`;
+        quizResult.style.display = 'block';
+
+        setTimeout(() => {
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          card.style.outline = '3px solid #d4b78c';
+          card.style.outlineOffset = '4px';
+          setTimeout(() => {
+            card.style.outline = 'none';
+          }, 2500);
+        }, 400);
+      }
+    }
+
+    // выбор / снятие сиропов
+    document.querySelectorAll('.sweet-coffee').forEach(item => {
+      const syrupBtns = item.querySelectorAll('.syrup-btn');
+
+      syrupBtns.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const title = item.dataset.name;
+          if (!syrupChoices[title]) syrupChoices[title] = [];
+          
+          const syrup = btn.dataset.syrup;
+          const price = parseInt(btn.dataset.price, 10);
+
+          const index = syrupChoices[title].findIndex(s => s.name === syrup);
+
+          if (index === -1) {
+            syrupChoices[title].push({name: syrup, price: price});
+            btn.classList.add('selected');
+          } else {
+            syrupChoices[title].splice(index, 1);
+            btn.classList.remove('selected');
+          }
+        });
+      });
+    });
+
+    // добавление в корзину
+    document.querySelectorAll('.menu-item').forEach(item => {
+      item.addEventListener('click', (e) => {
+        if (e.target.classList.contains('syrup-btn')) return;
+        
+        const title = item.dataset.name;
+        const img = item.querySelector('img').src;
+        const desc = item.querySelector('.description').textContent;
+        const nutrition = item.querySelector('.nutrition').textContent;
+        const basePrice = parseInt(item.querySelector('.price').dataset.basePrice, 10);
+        const syrups = syrupChoices[title] || [];
+        const totalPrice = basePrice + syrups.reduce((sum, s) => sum + s.price, 0);
+        
+        const existingItem = cart.find(cartItem => 
+          cartItem.title === title && JSON.stringify(cartItem.syrups) === JSON.stringify(syrups)
+        );
+        if (existingItem) {
+          existingItem.quantity += 1;
+        } else {
+          cart.push({ 
+            title, 
+            img, 
+            desc, 
+            nutrition, 
+            basePrice, 
+            syrups: [...syrups], 
+            totalPrice,
+            quantity: 1 
+          });
+        }
+        
+        updateCart();
+        showAddFeedback(item);
+      });
+    });
+
+    function showAddFeedback(item) {
+      const feedback = document.createElement('div');
+      feedback.textContent = '✓ В корзине';
+      feedback.style.cssText = `
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: rgba(139, 92, 47, 0.95);
+        color: #f0e6d2;
+        padding: 10px 18px;
+        border-radius: 25px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        z-index: 10;
+        animation: popIn 0.4s ease;
+      `;
+      item.appendChild(feedback);
+      
+      setTimeout(() => {
+        feedback.remove();
+      }, 1500);
+    }
+
+    document.getElementById('cartToggle').addEventListener('click', () => {
+      document.getElementById('cart').classList.toggle('open');
+    });
+
+    document.getElementById('cartClose').addEventListener('click', () => {
+      document.getElementById('cart').classList.remove('open');
+    });
+
+    function updateCart() {
+      const cartItemsEl = document.getElementById('cartItems');
+      const cartCountEl = document.getElementById('cartCount');
+      const cartTotalItemsEl = document.getElementById('cartTotalItems');
+      const cartTotalPriceEl = document.getElementById('cartTotalPrice');
+      
+      cartItemsEl.innerHTML = '';
+      let totalPrice = 0;
+      let totalItems = 0;
+      
+      cart.forEach((item, index) => {
+        const itemEl = document.createElement('div');
+        itemEl.className = 'cart-item';
+        const syrupText = item.syrups.length ? ` + ${item.syrups.map(s => s.name).join(', ')}` : '';
+        itemEl.innerHTML = `
+          <button class="cart-item-remove" data-index="${index}" type="button">×</button>
+          <img src="${item.img}" alt="${item.title}">
+          <div style="flex: 1; padding-right: 10px;">
+            <h4 style="margin: 0 0 8px 0; font-size: 1.1rem;">${item.title}${syrupText}</h4>
+            <p style="font-size: 0.9rem; color: #d4b78c; margin: 0 0 5px 0;">${item.desc}</p>
+            <p style="font-size: 0.8rem; color: #a89c7e; margin: 0 0 10px 0;">${item.nutrition}</p>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-weight: 700; font-size: 1.2rem; color: #d4b78c;">${item.totalPrice}₽</span>
+              <span style="background: rgba(139, 92, 47, 0.3); padding: 6px 14px; border-radius: 20px; font-weight: 600;">×${item.quantity}</span>
+            </div>
+          </div>
+        `;
+        cartItemsEl.appendChild(itemEl);
+        totalPrice += item.totalPrice * item.quantity;
+        totalItems += item.quantity;
+      });
+      
+      cartCountEl.textContent = totalItems;
+      cartTotalItemsEl.textContent = totalItems;
+      cartTotalPriceEl.textContent = totalPrice;
+
+      document.querySelectorAll('.cart-item-remove').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const index = parseInt(e.target.dataset.index, 10);
+          cart.splice(index, 1);
+          updateCart();
+        });
+      });
+    }
+
+    document.getElementById('orderForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('customerName').value.trim();
+      const phone = document.getElementById('customerPhone').value.trim();
+      
+      if (cart.length === 0) {
+        alert('❌ Корзина пуста!');
+        return;
+      }
+
+      if (!name || !phone) {
+        alert('⚠️ Заполните имя и телефон.');
+        return;
+      }
+      
+      const total = document.getElementById('cartTotalPrice').textContent;
+      const positions = cart.reduce((sum, item) => sum + item.quantity, 0);
+      alert(
+        `✅ Заказ #${Date.now().toString().slice(-6)} оформлен!\n\n` +
+        `👤 Имя: ${name}\n` +
+        `📞 Телефон: ${phone}\n` +
+        `🛒 Позиций: ${positions}\n` +
+        `💰 Итого: ${total}₽\n\n` +
+        `⏰ Забирайте через 15 минут на стойке!`
+      );
+      
+      cart = [];
+      syrupChoices = {};
+      document.getElementById('orderForm').reset();
+      updateCart();
+      document.getElementById('cart').classList.remove('open');
+    });
+
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const section = item.dataset.section;
+        document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+        
+        document.querySelectorAll('.menu-item').forEach(menuItem => {
+          const show = (section === 'all' || menuItem.dataset.type === section);
+          menuItem.style.display = show ? 'block' : 'none';
+        });
+      });
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+        }
+      });
+    });
+
+    document.querySelectorAll('.menu-item').forEach(item => {
+      item.style.opacity = '0';
+      item.style.transform = 'translateY(50px)';
+      item.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+      observer.observe(item);
+    });
+  </script>
+</body>
+</html>
